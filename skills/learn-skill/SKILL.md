@@ -1,20 +1,27 @@
 ---
 name: learn-skill
 description: >-
-  Creates structured, level-adapted learning material for a topic as a
-  self-contained HTML file, starting by drawing a learning path/roadmap/sequence
-  first. Use when the user wants to learn a topic at a specific depth level
-  (L1 scratch, L2 scattered knowledge, L3 working knowledge seeking fundamentals,
-  or L4 mastery and surrounding problems).
+  Guides a learner through a topic via deep Q&A context discovery (including
+  choosing between agent-written content or ordered primary sources), renders a
+  tailored roadmap.sh-style visual roadmap in an HTML file first (via
+  roadmap-skill), and incrementally builds the study guide one module at a time
+  (never generating all content at once). Use when the user wants to learn a
+  topic at a specific depth level (L1 scratch, L2 scattered knowledge, L3
+  working knowledge seeking fundamentals, or L4 mastery and surrounding
+  problems).
 ---
 
 # Learn Skill
 
-Teach a topic in a clear, deliberate sequence tailored to the learner's current level, and deliver the full learning material as a self-contained HTML file.
+Teach a topic in a deliberate, hyper-tailored sequence: discover context via Q&A, render a [`roadmap-skill`](../roadmap-skill/SKILL.md) roadmap in an HTML file first, and populate learning material incrementally (either agent-written or curated original sources in sequence).
 
-## Step 1: Identify Topic and Level
+## Non-Negotiable Rules
 
-Determine the **topic** and the learner's **level** from the user's prompt. If the level is not specified, ask the user to pick one before generating the material:
+1. **Gather maximum context via Q&A first — including content mode.** Never jump straight into a roadmap or content. Ask targeted questions until you understand the learner's level, background, goals, gaps, and whether they want **agent-written material** or **actual primary sources in order**.
+2. **Render the roadmap in an HTML file first using `roadmap-skill`.** Before writing or curating any module content, pass the full Q&A context into [`roadmap-skill`](../roadmap-skill/SKILL.md) to render an interactive roadmap.sh-style HTML file so the user can inspect and approve/tweak the path first.
+3. **Never generate all content at once.** Whether writing material or curating original sources, build and deliver incrementally — one module/stage at a time — updating the HTML file and roadmap progress as the learner moves forward and gives feedback.
+
+## Learner Levels (L1–L4)
 
 | Level | Profile | What the Learner Needs |
 | :--- | :--- | :--- |
@@ -23,32 +30,69 @@ Determine the **topic** and the learner's **level** from the user's prompt. If t
 | **L3 — Working Knowledge** | Good practical hold (worked a few months on it), missing fundamentals or depth | Skip beginner basics. Peel back abstractions to explain *why* things work the way they do, core fundamentals under the hood, key trade-offs, design decisions, and non-obvious behavior. |
 | **L4 — Mastery** | Needs absolute fundamentals and surrounding problems | First-principles depth. Cover core internals, theoretical/architectural foundations, edge cases, failure modes, constraints, and the surrounding problem space (ecosystem, adjacent challenges, and trade-offs at scale). |
 
-## Step 2: Draw the Path / Roadmap / Sequence First
+## Content Modes (Ask First)
 
-Always design the **learning sequence first** before writing the full material:
+Always ask the user upfront which mode they want for the learning material:
 
-1. Break the topic into an ordered progression of stages/modules where each stage unlocks the next.
-2. Tailor the entry point, pacing, and scope strictly to the selected level (L1–L4) — do not include L1 basics for an L3/L4 learner, and do not jump into internals for an L1 learner.
-3. Show the sequence clearly (numbered stages with a brief note on what each stage answers and how it connects to the next).
-4. If the topic is broad or ambiguous, share the proposed sequence with the user first so they can adjust scope before generating the HTML file; if the user asked to generate directly, present the sequence first and build the HTML around it.
+| Mode | Description | Best For |
+| :--- | :--- | :--- |
+| **Agent-Written Guide** | The agent gathers, synthesizes, and writes tailored explanations, diagrams, mental models, and examples directly into the HTML guide. | Fast, cohesive, level-calibrated explanations anchored to the user's background. |
+| **Ordered Primary Sources** | The agent curates the best actual/authoritative sources (official docs, RFCs/specs, foundational papers, source code, canonical articles/chapters, talks) in exact roadmap order with pinpoint reading directions. | Learners who prefer reading directly from original authors/specs without watered-down summaries. |
 
-## Step 3: Produce the HTML Learning File
+*(If the user prefers a **Hybrid** — primary sources paired with short agent-written bridges/mental models — support that cleanly.)*
 
-Deliver the learning material in a **self-contained `.html` file** (e.g., `<topic-slug>-l<level>-guide.html`).
+## Step 1: Context Discovery (Q&A First)
 
-### Required Structure
+Before drawing a roadmap or generating any content, run a focused Q&A with the user to gather as much relevant context as possible. Keep questions concise and structured (1–2 crisp rounds if needed):
 
-1. **Header**: Topic title, selected level badge (`L1`–`L4`), and a concise summary of what the learner will understand by the end.
-2. **Visual Path / Roadmap / Sequence**: Place the full learning path at the top as a visual, clickable sequence (e.g., styled step flow or inline SVG roadmap) linking directly to each module below.
-3. **Sequential Modules**: Follow the exact order of the roadmap. Each module should match the target level's depth and include:
-   - Core explanation focused on understanding, not filler
-   - Concrete examples, comparisons, or code snippets where relevant
-   - Visual aids (inline SVG diagrams, tables, or callout boxes) when a concept is easier to see than read
-   - Short check-your-understanding takeaways or mental-model summaries linking into the next stage
-4. **Surrounding Problems / Next Steps** (especially emphasized for L3–L4): Key pitfalls, adjacent problems, and where to go next.
+1. **Current Level**: Confirm where they sit across **L1–L4** (if not already clear).
+2. **Content Mode**: Ask explicitly — do they want **content gathered and written by the agent**, or do they want to **read the actual primary sources in a curated order** (or a hybrid)?
+3. **Goal & Trigger**: Why are they learning this right now? (e.g., building something specific, debugging production issues, system design, interviews, filling mental-model gaps, curiosity.)
+4. **Existing Background**: What adjacent topics, languages, tools, or domains do they already know well? (Use this to anchor analogies, pick familiar examples, and mark assumed-known nodes on the roadmap.)
+5. **Specific Confusions or Focus Areas**: Are there particular terms, concepts, or problems they've already encountered and want unpacked?
+6. **Boundaries & Style**: Practical/hands-on vs. conceptual/first-principles emphasis, preferred stack/language for examples, or anything explicitly out of scope.
 
-### HTML Quality Guidelines
+If the user's answers reveal an important gap or ambiguity, ask a short follow-up round before moving on. Only proceed once you know *exactly* what will hit the mark.
 
-- **Self-contained**: Embed all CSS and minimal vanilla JS directly in the single HTML file so it opens cleanly offline in any browser with no broken dependencies.
-- **Readable & navigable**: Clean typography, generous spacing, clear visual hierarchy, sticky or easy navigation back to the roadmap, and readable code/diagram styling.
-- **Level fidelity**: Verify before finishing that the tone, vocabulary, and depth stay consistent with the chosen level (`L1`, `L2`, `L3`, or `L4`) throughout every module.
+## Step 2: Render the Roadmap in HTML First (via `roadmap-skill`)
+
+Read and follow [`roadmap-skill`](../roadmap-skill/SKILL.md), passing the **full Learner Context** collected in Step 1 (do not re-ask the user the same questions):
+
+1. Design a **roadmap.sh-style** learning path (central ordered spine of milestones + branching subtopics + assumed-known vs. core vs. deep-dive indicators), shaped strictly to the learner's level (L1–L4) and Q&A context.
+2. **Render the roadmap into the HTML file first** (e.g., `<topic-slug>-l<level>-guide.html`) containing:
+   - Header, level badge (`L1`–`L4`), chosen content mode badge, and concise tailored goal summary
+   - The full interactive **roadmap.sh-style visual roadmap** (with all core milestones marked `Upcoming`, skipped prerequisites marked `Assumed Known`, and clickable preview drawers)
+   - An empty, ready-to-grow module container below the roadmap — **no module content generated yet**.
+3. Point the user to the rendered HTML roadmap file (plus a brief summary of the milestones) and ask them to confirm or tweak the roadmap (add, drop, reorder, or adjust depth on any node) — and re-confirm their Content Mode if not yet finalized — before proceeding to Step 3.
+
+## Step 3: Populate the HTML Guide Incrementally (One Module at a Time)
+
+**Never generate all modules at once.** Once the user approves the roadmap, expand the **same HTML file** one module at a time:
+
+1. **Module 1 only**:
+   - Update the roadmap in the HTML file so Module 1 is marked `Current` (clicking its node jumps straight to the module), and insert **only Module 1** (unless the user asks to start at a different milestone).
+2. **Tailor module contents to the chosen Content Mode**:
+   - **Agent-Written Guide**:
+     - Focused explanation anchored to the learner's background and level (no filler)
+     - Concrete examples, comparisons, or code snippets in the user's preferred stack/context
+     - Visual aids (inline SVG diagrams, tables, or callouts) where visual structure aids clarity
+     - Concise mental-model takeaway and a bridge into the next milestone
+     - For **L3–L4**: explicit coverage of under-the-hood mechanics, trade-offs, failure modes, and surrounding problems.
+   - **Ordered Primary Sources**:
+     - Curate an ordered list of authoritative primary sources for this module (official docs, RFCs/specs, foundational papers, source code files/repos, canonical essays/book chapters, or authoritative talks) — never pad with generic SEO listicles.
+     - For each source, include:
+       - **Title, Source Type badge** (`Docs`, `Spec/RFC`, `Paper`, `Source Code`, `Book/Chapter`, `Talk`, `Post`), and **direct link** (verify links where possible; for offline books/papers, cite exact chapter/section)
+       - **Exact reading scope**: which specific sections/pages/files to read and what to skip for their level
+       - **Why it sits here in the sequence**: what concept or question it resolves before moving to the next source
+       - **Active-reading questions**: 2–3 sharp questions to keep in mind while reading
+       - **Read checkbox** persisted in `localStorage` so the user can track progress through the reading order.
+3. **Pause for feedback & Q&A**:
+   - After delivering a module, stop and check in with the user: answer doubts (including questions that came up while reading primary sources), calibrate depth/pacing, and adjust upcoming roadmap nodes if needed.
+4. **Iterate module by module**:
+   - Only when the user asks to continue, mark the finished module `Completed` on the roadmap, set the next milestone to `Current`, and append **only that next module** to the HTML file.
+
+## HTML Structure & Quality Guidelines
+
+- **Self-contained & growable**: Embed all CSS and minimal vanilla JS in the single HTML file so it opens cleanly offline with zero external dependencies, structured cleanly so appending subsequent modules and updating roadmap node states is seamless.
+- **Interactive roadmap.sh-style map at the top**: Central spine + left/right branching SVG connectors + legend + node click behavior (jump to module if generated, show brief preview card if upcoming).
+- **Readable & navigable**: Clean typography, generous spacing, clear hierarchy, persistent `localStorage` reading checkboxes (for primary-source mode), and quick navigation back to the roadmap.
